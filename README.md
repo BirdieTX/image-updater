@@ -3,6 +3,17 @@
 A small, single-purpose application to update image-based  Linux
 systems.
 
+<table>
+  <tr>
+    <td><img src="docs/screenshots/launch.png" alt="Launch screen" width="400"></td>
+    <td><img src="docs/screenshots/downloading.png" alt="Downloading an update" width="400"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/restart.png" alt="Update ready" width="400"></td>
+    <td><img src="docs/screenshots/noupdate.png" alt="System up to date" width="400"></td>
+  </tr>
+</table>
+
 ## Packages
 
 | Package                  | Frontend          | Update command       |
