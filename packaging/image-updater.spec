@@ -14,7 +14,7 @@
 %global libexec_dir %{_libexecdir}/image-updater
 
 Name:           image-updater
-Version:        0.1.4
+Version:        0.1.5
 Release:        1%{?dist}
 Summary:        Graphical system updater for rpm-ostree images (GTK)
 

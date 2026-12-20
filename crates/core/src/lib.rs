@@ -162,6 +162,8 @@ pub enum Progress {
     Pulse,
     /// Downloading layer `current` of `total` (1-based).
     Layer { current: u32, total: u32 },
+    /// The bar pulses. `bootc upgrade` stays here until it is done.
+    Downloading { total: u32 },
 }
 
 impl Progress {
@@ -178,6 +180,7 @@ impl Progress {
     pub fn label(&self) -> String {
         match *self {
             Progress::Layer { current, total } => format!("Downloading layer {current} of {total}"),
+            Progress::Downloading { total } => format!("Downloading {total} layers…"),
             Progress::Pulse => "Installing updates…".into(),
         }
     }
@@ -187,10 +190,12 @@ impl Progress {
 /// `bootc upgrade`. Returns `None` if the line does not change the bar.
 pub fn parse_progress(line: &str) -> Option<Progress> {
     let line = line.trim();
-    let (done, total) = if let Some(step) = fetch_step(line) {
-        step
-    } else {
-        (0, layers_needed(line)?)
+    let (done, total) = match fetch_step(line) {
+        Some(step) => step,
+        None => {
+            let total = layers_needed(line)?;
+            return (total > 0).then_some(Progress::Downloading { total });
+        }
     };
     if total == 0 {
         return None;
@@ -341,7 +346,7 @@ mod tests {
     fn rpm_ostree_layers() {
         assert_eq!(
             parse_progress("ostree chunk layers needed: 12 (1.1 GB)"),
-            Some(Progress::Layer { current: 1, total: 12 })
+            Some(Progress::Downloading { total: 12 })
         );
         assert_eq!(
             parse_progress("[3/12] Fetching layer 7a2b1c… (54.1 MB)...done"),
@@ -355,7 +360,7 @@ mod tests {
     fn bootc_layers() {
         assert_eq!(
             parse_progress("layers already present: 60; layers needed: 5 (300.0 MB)"),
-            Some(Progress::Layer { current: 1, total: 5 })
+            Some(Progress::Downloading { total: 5 })
         );
         assert_eq!(parse_progress("layers already present: 65; layers needed: 0 (0 B)"), None);
     }

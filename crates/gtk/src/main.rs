@@ -1,6 +1,6 @@
 use adw::prelude::*;
 use gtk::{gio, glib};
-use image_updater_core::{self as core, Config, Outcome, Progress};
+use image_updater_core::{self as core, Config, Outcome};
 use std::cell::Cell;
 use std::ffi::OsStr;
 use std::rc::Rc;
@@ -176,17 +176,16 @@ async fn update_system(config: &Config, output: &gtk::TextView, progress: &gtk::
             result = Some(outcome);
             return;
         }
-        match core::parse_progress(line) {
-            Some(p @ Progress::Layer { .. }) => {
-                pulsing.set(false);
-                progress.set_fraction(p.fraction().unwrap_or(0.0));
-                progress.set_text(Some(&p.label()));
+        
+        if let Some(p) = core::parse_progress(line) {
+            match p.fraction() {
+                Some(f) => {
+                    pulsing.set(false);
+                    progress.set_fraction(f);
+                }
+                None => pulsing.set(true),
             }
-            Some(p @ Progress::Pulse) => {
-                pulsing.set(true);
-                progress.set_text(Some(&p.label()));
-            }
-            None => {}
+            progress.set_text(Some(&p.label()));
         }
     })
     .await;
