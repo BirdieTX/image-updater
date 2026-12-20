@@ -13,9 +13,12 @@ jobs:
     steps:
       - name: Install build dependencies
         run: |
-          dnf install -y gcc gcc-c++ rust cargo git-core rpm-build rpmlint xz \
-            cargo-rpm-macros qt6-rpm-macros gtk4-devel libadwaita-devel \
-            qt6-qtbase-devel qt6-qtdeclarative-devel desktop-file-utils libappstream-glib
+          dnf install -y git-core rpm-build rpmlint 'dnf-command(builddep)'
+
+      - uses: actions/checkout@v4
+
+      - name: Install the spec file's BuildRequires
+        run: dnf builddep -y packaging/image-updater.spec
 
       - uses: actions/checkout@v4
 
