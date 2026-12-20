@@ -291,13 +291,16 @@ pub fn window_title(config: &Config) -> String {
         .unwrap_or_else(|| "System Updates".into())
 }
 
+pub fn os_pretty_name() -> Option<String> {
+    os_release_value("PRETTY_NAME").or_else(|| os_release_value("NAME"))
+}
 fn os_release_value(key: &str) -> Option<String> {
     let text = fs::read_to_string("/etc/os-release")
         .or_else(|_| fs::read_to_string("/usr/lib/os-release"))
         .ok()?;
     text.lines().find_map(|line| {
         let (k, v) = line.split_once('=')?;
-        (k.trim() == key).then(|| v.trim().trim_matches('"').to_string())
+        (k.trim() == key).then(|| v.trim().trim_matches(['"', '\'']).to_string())
     })
 }
 

@@ -64,8 +64,8 @@ impl Default for UpdaterRust {
         Self {
             window_title: QString::from(&iu::window_title(&config)),
             icon_name: icon(iu::ICON_UPDATE),
-            status_title: QString::from("System updates"),
-            status_description: QString::from("Click the button to check for updates."),
+            status_title: QString::from(&iu::os_pretty_name().unwrap_or_default()),
+            status_description: QString::default(),
             busy: false,
             progress_indeterminate: true,
             progress_fraction: 0.0,

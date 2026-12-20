@@ -36,6 +36,7 @@ fn build_ui(app: &adw::Application) {
     // Status page: large icon, title and description.
     let status = adw::StatusPage::builder()
         .icon_name(icon(core::ICON_UPDATE))
+        .title(core::os_pretty_name().unwrap_or_default())
         .vexpand(true)
         .build();
 
