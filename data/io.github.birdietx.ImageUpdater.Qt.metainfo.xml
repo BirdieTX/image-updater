@@ -33,7 +33,7 @@
   </categories>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="0.1.5" date="2026-12-19">
+    <release version="0.1.6" date="2026-12-19">
       <description>
         <p>First release as image-updater, based on bluebird-updater 1.0.2.
         Adds bootc support, a Qt version and pre-update hooks.</p>

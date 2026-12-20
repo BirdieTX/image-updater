@@ -16,7 +16,14 @@ ApplicationWindow {
 
     Updater {
         id: updater
-        onOutputLine: (line) => output.append(line)
+        onOutputLine: (line) => {
+            output.insert(output.liveStart, line + "\n")
+            output.liveStart += line.length + 1
+        }
+        onLiveTextChanged: {
+            output.remove(output.liveStart, output.length)
+            output.insert(output.liveStart, updater.liveText)
+        }
     }
 
     ColumnLayout {
@@ -95,7 +102,7 @@ ApplicationWindow {
         ToolButton {
             id: detailsToggle
             checkable: true
-            onToggled: output.cursorPosition = output.length
+            onToggled: output.cursorPosition = output.text.lastIndexOf("\n") + 1
             text: (checked ? "▾ " : "▸ ") + qsTr("Details")
         }
 
@@ -106,11 +113,13 @@ ApplicationWindow {
 
             TextArea {
                 id: output
+                property int liveStart: 0
+                textFormat: TextEdit.PlainText
                 readOnly: true
                 wrapMode: TextEdit.NoWrap
                 font.family: "monospace"
                 selectByMouse: true
-                onTextChanged: cursorPosition = length
+                onTextChanged: cursorPosition = text.lastIndexOf("\n") + 1
             }
         }
     }

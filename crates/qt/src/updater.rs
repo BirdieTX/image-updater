@@ -20,6 +20,7 @@ pub mod qobject {
         #[qproperty(f64, progress_fraction)]
         #[qproperty(QString, progress_text)]
         #[qproperty(bool, restart_visible)]
+        #[qproperty(QString, live_text)]
         type Updater = super::UpdaterRust;
 
         /// Starts an update check.
@@ -53,6 +54,7 @@ pub struct UpdaterRust {
     progress_fraction: f64,
     progress_text: QString,
     restart_visible: bool,
+    live_text: QString,
     config: Config,
 }
 
@@ -69,6 +71,7 @@ impl Default for UpdaterRust {
             progress_fraction: 0.0,
             progress_text: QString::default(),
             restart_visible: false,
+            live_text: QString::default(),
             config,
         }
     }
@@ -111,6 +114,27 @@ impl qobject::Updater {
             let exit = iu::run_blocking(&argv, |line| {
                 if let Some(outcome) = iu::parse_result(line) {
                     result = Some(outcome);
+                    return;
+                }
+                if let Some(live) = iu::parse_live(line) {
+                    let text = live.join("\n");
+                    // The live lines can also hold progress (for example "layers needed").
+                    let progress = live.iter().rev().find_map(|l| iu::parse_progress(l));
+                    qt_thread
+                        .queue(move |mut obj| {
+                            obj.as_mut().set_live_text(QString::from(&text));
+                            if let Some(p) = progress {
+                                obj.as_mut().set_progress_text(QString::from(&p.label()));
+                                match p.fraction() {
+                                    Some(f) => {
+                                        obj.as_mut().set_progress_indeterminate(false);
+                                        obj.as_mut().set_progress_fraction(f);
+                                    }
+                                    None => obj.as_mut().set_progress_indeterminate(true),
+                                }
+                            }
+                        })
+                        .ok();
                     return;
                 }
                 let line = line.to_string();

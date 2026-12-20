@@ -78,7 +78,16 @@ fn run(backend: Backend) -> Outcome {
         return Outcome::Failed(format!("{program} is not installed."));
     }
     println!("Checking for updates with {} {}...\n", backend.as_str(), args.join(" "));
-    match run_child(Command::new(program).args(args)) {
+    let result = match backend {
+        Backend::RpmOstree => run_child(Command::new(program).args(args)),
+        // bootc draws its progress bars only in a terminal.
+        Backend::Bootc => run_in_pty(Command::new(program).args(args))
+            .or_else(|e| {
+                println!("Could not open a pseudo-terminal ({e}). Progress is not shown.");
+                run_child(Command::new(program).args(args))
+            }),
+    };
+    match result {
         Ok(status) if status.success() => {}
         Ok(status) => {
             return Outcome::Failed(format!("{} upgrade {}.", backend.as_str(), describe(status)));
@@ -132,6 +141,79 @@ fn run_child(command: &mut Command) -> io::Result<ExitStatus> {
         .stdout(Stdio::from(out))
         .stderr(Stdio::from(err))
         .status()
+}
+
+/// Runs a program with a pseudo-terminal as its stdout and stderr, so it
+/// draws its progress bars. Lines that the program will not change again go
+/// to our stdout as normal lines. The progress bar lines go to our stdout as
+/// "image-updater-live:" lines, at most 4 times each second.
+fn run_in_pty(command: &mut Command) -> io::Result<ExitStatus> {
+    use image_updater_core::term::Screen;
+    use image_updater_core::live_line;
+    use std::io::Read;
+    use std::os::fd::{FromRawFd, OwnedFd};
+    use std::time::{Duration, Instant};
+
+    let mut master_fd = -1;
+    let mut slave_fd = -1;
+    // 100 columns is wide enough for bootc's bars and layer names.
+    let size = libc::winsize { ws_row: 24, ws_col: 100, ws_xpixel: 0, ws_ypixel: 0 };
+    // SAFETY: openpty writes two new file descriptors. We own them from here.
+    let rc = unsafe {
+        libc::openpty(&mut master_fd, &mut slave_fd, std::ptr::null_mut(), std::ptr::null(), &size)
+    };
+    if rc != 0 {
+        return Err(io::Error::last_os_error());
+    }
+    // SAFETY: both descriptors are new and nothing else owns them.
+    let (master, slave) = unsafe { (OwnedFd::from_raw_fd(master_fd), OwnedFd::from_raw_fd(slave_fd)) };
+    // openpty gives descriptors without close-on-exec; the child must not get the master.
+    // SAFETY: fcntl on a descriptor that we own.
+    unsafe { libc::fcntl(master_fd, libc::F_SETFD, libc::FD_CLOEXEC) };
+
+    let mut child = command
+        .stdin(Stdio::null())
+        .stdout(Stdio::from(slave.try_clone()?))
+        .stderr(Stdio::from(slave))
+        // pkexec removes TERM. Progress bar libraries need it.
+        .env("TERM", "xterm-256color")
+        .spawn()?;
+    // The Command still holds the slave copies: drop them, so the read
+    // below stops when the child closes its side.
+    drop(std::mem::replace(command, Command::new("true")));
+
+    let mut reader = std::fs::File::from(master);
+    let mut screen = Screen::new();
+    let mut buffer = [0u8; 4096];
+    let mut last_live: Vec<String> = Vec::new();
+    let mut last_sent = Instant::now() - Duration::from_secs(1);
+    loop {
+        match reader.read(&mut buffer) {
+            Ok(0) => break,
+            Ok(n) => screen.feed(&buffer[..n]),
+            // Linux gives EIO on the master when the child closed the terminal.
+            Err(e) if e.raw_os_error() == Some(libc::EIO) => break,
+            Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
+            Err(e) => {
+                println!("Read error: {e}");
+                break;
+            }
+        }
+        for line in screen.take_committed() {
+            println!("{line}");
+        }
+        let live = screen.live();
+        if live != last_live && last_sent.elapsed() >= Duration::from_millis(250) {
+            println!("{}", live_line(&live));
+            last_live = live;
+            last_sent = Instant::now();
+        }
+    }
+    for line in screen.finish() {
+        println!("{line}");
+    }
+    println!("{}", live_line(&[]));
+    child.wait()
 }
 
 fn describe(status: ExitStatus) -> String {

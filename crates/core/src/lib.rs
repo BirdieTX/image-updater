@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 
 pub mod config;
 pub mod hooks;
-
+pub mod term;
 pub use config::{BackendChoice, Config};
 
 /// The application ID. The Qt frontend adds `.Qt`.
@@ -35,6 +35,35 @@ pub const ICON_STOPPED: &str = "stopped";
 
 /// Prefix of the result line that the helper writes last.
 pub const RESULT_PREFIX: &str = "image-updater-result: ";
+
+/// Prefix of the "live output" lines that the helper writes for bootc.
+/// Each one holds the current progress bar lines, which replace the
+/// previous ones. An empty live line clears the live area.
+pub const LIVE_PREFIX: &str = "image-updater-live: ";
+
+/// Separates the lines inside one live line (ASCII unit separator).
+const LIVE_SEPARATOR: char = '\u{1f}';
+
+/// True for lines that are for the frontend only. The frontends do not
+/// show these lines in Details.
+pub fn is_protocol_line(line: &str) -> bool {
+    line.starts_with(RESULT_PREFIX) || line.starts_with(LIVE_PREFIX)
+}
+
+/// Makes one live line from the current progress bar lines.
+pub fn live_line(lines: &[String]) -> String {
+    let body: Vec<&str> = lines.iter().map(|l| l.as_str()).collect();
+    format!("{LIVE_PREFIX}{}", body.join(&LIVE_SEPARATOR.to_string()))
+}
+
+/// Reads a live line. Gives the lines to show (empty = clear the live area).
+pub fn parse_live(line: &str) -> Option<Vec<String>> {
+    let body = line.trim_end_matches(['\r', '\n']).strip_prefix(LIVE_PREFIX)?;
+    if body.is_empty() {
+        return Some(Vec::new());
+    }
+    Some(body.split(LIVE_SEPARATOR).map(str::to_string).collect())
+}
 
 /// The update tool that the helper runs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -363,6 +392,17 @@ mod tests {
             Some(Progress::Downloading { total: 5 })
         );
         assert_eq!(parse_progress("layers already present: 65; layers needed: 0 (0 B)"), None);
+    }
+
+    #[test]
+    fn live_round_trip() {
+        let lines = vec!["Fetching layers ## 3/44".to_string(), " \u{2514} Fetching 10 MiB/70 MiB".to_string()];
+        let line = live_line(&lines);
+        assert!(is_protocol_line(&line));
+        assert!(!line.contains('\n'));
+        assert_eq!(parse_live(&line), Some(lines));
+        assert_eq!(parse_live(&live_line(&[])), Some(vec![]));
+        assert_eq!(parse_live("normal output"), None);
     }
 
     #[test]

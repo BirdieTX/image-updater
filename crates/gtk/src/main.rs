@@ -219,10 +219,16 @@ async fn run_command(
     loop {
         match reader.read_line_utf8_future(glib::Priority::DEFAULT).await {
             Ok(Some(line)) => {
-                if core::parse_result(&line).is_none() {
-                    append(output, &format!("{line}\n"));
+                if let Some(live) = core::parse_live(&line) {
+                    set_live(output, &live);
+                    // The live lines can also hold progress (for example "layers needed").
+                    live.iter().for_each(|l| on_line(l));
+                } else {
+                    if !core::is_protocol_line(&line) {
+                        append(output, &format!("{line}\n"));
+                    }
+                    on_line(&line);
                 }
-                on_line(&line);
             }
             Ok(None) => break,
             Err(e) => {
@@ -236,11 +242,41 @@ async fn run_command(
     Ok(if process.has_exited() { process.exit_status() } else { -1 })
 }
 
+/// The live area is the text from the "live" mark to the end of the buffer.
+/// Normal lines go before it; set_live() replaces it.
+fn live_mark(buffer: &gtk::TextBuffer) -> gtk::TextMark {
+    buffer
+        .mark("live")
+        .unwrap_or_else(|| buffer.create_mark(Some("live"), &buffer.end_iter(), false))
+}
+
 fn append(output: &gtk::TextView, text: &str) {
+    let buffer = output.buffer();
+    let live = live_mark(&buffer);
+    buffer.insert(&mut buffer.iter_at_mark(&live), text);
+    scroll_to_end(output);
+}
+
+/// Replaces the live area (bootc) with new lines.
+fn set_live(output: &gtk::TextView, lines: &[String]) {
+    let buffer = output.buffer();
+    let live = live_mark(&buffer);
+    buffer.delete(&mut buffer.iter_at_mark(&live), &mut buffer.end_iter());
+    let offset = buffer.end_iter().offset();
+    buffer.insert(&mut buffer.end_iter(), &lines.join("\n"));
+    // The mark moved with the inserted text: put it back before the live text.
+    buffer.move_mark(&live, &buffer.iter_at_offset(offset));
+    scroll_to_end(output);
+}
+
+fn scroll_to_end(output: &gtk::TextView) {
     let buffer = output.buffer();
     let mark = buffer
         .mark("end")
         .unwrap_or_else(|| buffer.create_mark(Some("end"), &buffer.end_iter(), false));
-    buffer.insert(&mut buffer.end_iter(), text);
+    // Start of the last line, so long lines do not scroll the view to the right.
+    let mut last_line = buffer.end_iter();
+    last_line.set_line_offset(0);
+    buffer.move_mark(&mark, &last_line);
     output.scroll_to_mark(&mark, 0.0, false, 0.0, 1.0);
 }
