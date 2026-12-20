@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=System Updates
+GenericName=System Updater
+Comment=Check for and install updates to your system image
+Exec=image-updater
+Icon=system-software-update
+Terminal=false
+Categories=System;PackageManager;GTK;
+Keywords=update;upgrade;system;image;ostree;bootc;rpm-ostree;
+StartupNotify=true

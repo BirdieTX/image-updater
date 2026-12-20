@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>image-updater</vendor>
+  <vendor_url>https://github.com/BirdieTX/image-updater</vendor_url>
+
+  <!-- Used only by the bootc packages. bootc upgrade must run as root,
+       so the frontend starts the helper with pkexec. -->
+  <action id="io.github.birdietx.ImageUpdater.helper">
+    <description>Update the system image</description>
+    <message>Authentication is required to update the system</message>
+    <icon_name>system-software-update</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/image-updater/image-updater-helper</annotate>
+  </action>
+</policyconfig>

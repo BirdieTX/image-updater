@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.birdietx.ImageUpdater.Qt</id>
+  <name>System Updates</name>
+  <summary>Update your atomic system image</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+  <developer id="io.github.birdietx">
+    <name>BirdieTX</name>
+  </developer>
+  <description>
+    <p>
+      A small, single-purpose application to update image-based (atomic)
+      Linux systems without a terminal. It uses rpm-ostree or bootc to
+      download and stage the newest image. You restart the computer to
+      install it.
+    </p>
+    <ul>
+      <li>Shows download progress for each image layer</li>
+      <li>Shows the full command output in a Details section</li>
+      <li>Runs pre-update hooks, for example to verify build provenance</li>
+    </ul>
+    <p>This is the Qt version.</p>
+  </description>
+  <launchable type="desktop-id">io.github.birdietx.ImageUpdater.Qt.desktop</launchable>
+  <provides>
+    <binary>image-updater-qt</binary>
+  </provides>
+  <url type="homepage">https://github.com/BirdieTX/image-updater</url>
+  <url type="bugtracker">https://github.com/BirdieTX/image-updater/issues</url>
+  <categories>
+    <category>System</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-19">
+      <description>
+        <p>First release as image-updater, based on bluebird-updater 1.0.2.
+        Adds bootc support, a Qt version and pre-update hooks.</p>
+      </description>
+    </release>
+  </releases>
+</component>

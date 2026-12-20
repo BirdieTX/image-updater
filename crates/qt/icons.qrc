@@ -1,0 +1,9 @@
+<RCC>
+  <qresource prefix="/icons">
+    <file alias="update.svg">../../data/icons/io.github.birdietx.ImageUpdater-update-symbolic.svg</file>
+    <file alias="ready.svg">../../data/icons/io.github.birdietx.ImageUpdater-ready-symbolic.svg</file>
+    <file alias="ok.svg">../../data/icons/io.github.birdietx.ImageUpdater-ok-symbolic.svg</file>
+    <file alias="warning.svg">../../data/icons/io.github.birdietx.ImageUpdater-warning-symbolic.svg</file>
+    <file alias="stopped.svg">../../data/icons/io.github.birdietx.ImageUpdater-stopped-symbolic.svg</file>
+  </qresource>
+</RCC>

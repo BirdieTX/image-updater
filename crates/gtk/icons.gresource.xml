@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/io/github/birdietx/ImageUpdater/icons/scalable/actions">
+    <file preprocess="xml-stripblanks">io.github.birdietx.ImageUpdater-update-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">io.github.birdietx.ImageUpdater-ready-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">io.github.birdietx.ImageUpdater-ok-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">io.github.birdietx.ImageUpdater-warning-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">io.github.birdietx.ImageUpdater-stopped-symbolic.svg</file>
+  </gresource>
+</gresources>

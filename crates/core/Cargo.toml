@@ -1,0 +1,20 @@
+[package]
+name = "image-updater-core"
+description = "Shared logic and privileged helper for image-updater"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "image_updater_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "image-updater-helper"
+path = "src/bin/helper.rs"
+
+[dependencies]
+serde_json.workspace = true
+libc.workspace = true

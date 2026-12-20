@@ -1,0 +1,22 @@
+[package]
+name = "image-updater-qt"
+description = "Qt (QML) frontend for image-updater"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+links = "image_updater_qt"
+
+[[bin]]
+name = "image-updater-qt"
+path = "src/main.rs"
+
+[dependencies]
+image-updater-core.workspace = true
+cxx = "1.0"
+cxx-qt = "0.10"
+cxx-qt-lib = { version = "0.10", features = ["qt_gui", "qt_qml", "qt_quickcontrols"] }
+
+[build-dependencies]
+cxx-qt-build = "0.10"
