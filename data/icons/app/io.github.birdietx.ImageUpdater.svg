@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#62a0ea"/>
+      <stop offset="1" stop-color="#1c71d8"/>
+    </linearGradient>
+  </defs>
+  <!-- Bottom edge, for depth -->
+  <rect x="12" y="16" width="104" height="104" rx="24" fill="#1a5fb4"/>
+  <!-- Face -->
+  <rect x="12" y="12" width="104" height="104" rx="24" fill="url(#face)"/>
+  <!-- Circular arrow and up arrow (same shape as the update icon) -->
+  <path fill="#ffffff" transform="translate(28 28) scale(4.5)" d="M13.46 11.15A6.3 6.3 0 1 1 10.15 2.08L9.64 3.49A4.8 4.8 0 1 0 12.16 10.40ZM10.62 0.81L12.15 3.61L9.18 4.76ZM8 4.4 5.4 7.1h1.75v3.6h1.7V7.1h1.75z"/>
+</svg>

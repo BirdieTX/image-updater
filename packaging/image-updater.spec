@@ -14,7 +14,7 @@
 %global libexec_dir %{_libexecdir}/image-updater
 
 Name:           image-updater
-Version:        0.1.3
+Version:        0.1.4
 Release:        1%{?dist}
 Summary:        Graphical system updater for rpm-ostree images (GTK)
 
@@ -51,6 +51,7 @@ and uses "rpm-ostree upgrade".
 Summary:        Shared files for image-updater
 License:        Apache-2.0 AND MIT AND (Apache-2.0 OR MIT)
 Requires:       polkit
+Requires:       hicolor-icon-theme
 
 %description    common
 The helper program, polkit policy, settings and hook directories for the
@@ -119,6 +120,10 @@ for id in %{app_id} %{app_id}.Qt; do
     install -Dpm0644 data/$id.metainfo.xml %{buildroot}%{_metainfodir}/$id.metainfo.xml
 done
 install -Dpm0644 data/%{app_id}.policy %{buildroot}%{_datadir}/polkit-1/actions/%{app_id}.policy
+install -Dpm0644 data/icons/app/%{app_id}.svg \
+    %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/%{app_id}.svg
+install -Dpm0644 data/icons/app/%{app_id}-symbolic.svg \
+    %{buildroot}%{_datadir}/icons/hicolor/symbolic/apps/%{app_id}-symbolic.svg
 
 install -dm0755 %{buildroot}%{_prefix}/lib/image-updater/conf.d
 install -dm0755 %{buildroot}%{_prefix}/lib/image-updater/pre-update.d
@@ -161,6 +166,8 @@ appstreamcli validate --no-net %{buildroot}%{_metainfodir}/*.metainfo.xml
 %dir %{libexec_dir}
 %{libexec_dir}/image-updater-helper
 %{_datadir}/polkit-1/actions/%{app_id}.policy
+%{_datadir}/icons/hicolor/scalable/apps/%{app_id}.svg
+%{_datadir}/icons/hicolor/symbolic/apps/%{app_id}-symbolic.svg
 %dir %{_prefix}/lib/image-updater
 %dir %{_prefix}/lib/image-updater/conf.d
 %dir %{_prefix}/lib/image-updater/pre-update.d
@@ -173,3 +180,6 @@ appstreamcli validate --no-net %{buildroot}%{_metainfodir}/*.metainfo.xml
 * Sat Dec 19 2026 BirdieTX <birdietx@users.noreply.github.com> - 0.1.0-1
 - First release as image-updater (based on bluebird-updater 1.0.2)
 - Add bootc backend, Qt frontend and pre-update hooks
+
+* Sun Dec 20 2026 BirdieTX <birdietx@users.noreply.github.com> - 0.1.4-11
+- Add an app icon
