@@ -14,6 +14,6 @@ deps:
 srpm: deps
 	git config --global --add safe.directory '*'
 	cd $(top) && ./packaging/make-sources.sh $(outdir)
-	rpmbuild -bs $(top)/$(spec) \
+	cd $(top) && rpmbuild -bs $(spec) \
 		--define "_sourcedir $(outdir)" \
 		--define "_srcrpmdir $(outdir)"
