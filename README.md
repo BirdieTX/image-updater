@@ -118,3 +118,12 @@ RPM:
 packaging/make-sources.sh ~/rpmbuild/SOURCES
 rpmbuild -ba packaging/image-updater.spec
 ```
+
+## AI assistance
+
+Parts of this project were written with the help of Claude, an AI assistant
+from Anthropic. This includes code, packaging files, and documentation.
+
+**I review all AI-assisted changes before I merge them.** I also test the
+changes before each release, and I am responsible for this project. If you
+find a problem, please open an issue.
